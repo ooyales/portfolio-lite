@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lightweight IT Operations Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600&family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'SF Pro Display';
+            src: local('SF Pro Display'), local('.SFNSDisplay');
+        }
+
+        :root {
+            --black: #000000;
+            --bg: #000000;
+            --surface: rgba(255,255,255,0.04);
+            --surface-hover: rgba(255,255,255,0.08);
+            --surface-active: rgba(255,255,255,0.06);
+            --border: rgba(255,255,255,0.1);
+            --border-hover: rgba(255,255,255,0.18);
+            --text-primary: #f5f5f7;
+            --text-secondary: rgba(255,255,255,0.56);
+            --text-tertiary: rgba(255,255,255,0.32);
+            --accent: #2997ff;
+            --accent-glow: rgba(41,151,255,0.15);
+            --font-display: 'Outfit', 'SF Pro Display', -apple-system, sans-serif;
+            --font-body: 'Outfit', 'SF Pro Display', -apple-system, sans-serif;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ── Hero Section ── */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 24px 60px;
+            position: relative;
+        }
+
+        .hero-label {
+            font-size: 14px;
+            font-weight: 400;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: fadeIn 1s ease 0.2s forwards;
+        }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(40px, 7vw, 80px);
+            font-weight: 600;
+            letter-spacing: -0.03em;
+            line-height: 1.05;
+            text-align: center;
+            margin-bottom: 20px;
+            opacity: 0;
+            animation: fadeIn 1s ease 0.4s forwards;
+        }
+
+        .hero-title .gradient {
+            background: linear-gradient(135deg, #f5f5f7 0%, rgba(255,255,255,0.5) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-sub {
+            font-size: clamp(17px, 2.5vw, 21px);
+            font-weight: 300;
+            color: var(--text-secondary);
+            text-align: center;
+            max-width: 540px;
+            line-height: 1.5;
+            margin-bottom: 48px;
+            opacity: 0;
+            animation: fadeIn 1s ease 0.6s forwards;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 48px;
+            opacity: 0;
+            animation: fadeIn 1s ease 0.8s forwards;
+        }
+        .hero-stat {
+            text-align: center;
+        }
+        .hero-stat-value {
+            font-family: var(--font-display);
+            font-size: 28px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        .hero-stat-label {
+            font-size: 12px;
+            font-weight: 400;
+            color: var(--text-tertiary);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            animation: fadeIn 1s ease 1.2s forwards;
+        }
+        .scroll-hint span {
+            display: block;
+            width: 1px;
+            height: 48px;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.2), transparent);
+            margin: 0 auto;
+            animation: scrollPulse 2s ease-in-out infinite;
+        }
+        @keyframes scrollPulse {
+            0%, 100% { opacity: 0.3; transform: scaleY(0.7); }
+            50% { opacity: 0.7; transform: scaleY(1); }
+        }
+
+        /* ── Main Content ── */
+        .content {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ── Section Title ── */
+        .section-label {
+            font-size: 13px;
+            font-weight: 400;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+            margin-bottom: 60px;
+            padding-top: 80px;
+        }
+
+        /* ── Apps Explorer (Apple-style) ── */
+        .apps-explorer {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 60px;
+            min-height: 600px;
+            padding-bottom: 120px;
+            align-items: start;
+        }
+
+        .apps-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: sticky;
+            top: 80px;
+        }
+
+        .app-pill {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 20px;
+            border-radius: 100px;
+            background: var(--surface);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .app-pill:hover {
+            background: var(--surface-hover);
+            border-color: var(--border);
+        }
+
+        .app-pill.active {
+            background: var(--surface-active);
+            border-color: var(--border-hover);
+        }
+
+        .app-pill-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .app-pill-icon .plus {
+            font-size: 16px;
+            color: var(--text-tertiary);
+            transition: all 0.4s ease;
+            font-weight: 300;
+        }
+
+        .app-pill.active .app-pill-icon .plus {
+            transform: rotate(45deg);
+            color: var(--accent);
+        }
+
+        .app-pill-label {
+            font-size: 16px;
+            font-weight: 400;
+            color: var(--text-secondary);
+            transition: color 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .app-pill.active .app-pill-label {
+            color: var(--text-primary);
+        }
+
+        .app-pill:hover .app-pill-label {
+            color: var(--text-primary);
+        }
+
+        /* ── Detail Panel ── */
+        .app-detail {
+            padding-top: 8px;
+        }
+
+        .detail-content {
+            opacity: 0;
+            transform: translateY(12px);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .detail-content.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .detail-number {
+            font-family: var(--font-display);
+            font-size: 13px;
+            font-weight: 400;
+            letter-spacing: 0.1em;
+            color: var(--text-tertiary);
+            margin-bottom: 12px;
+        }
+
+        .detail-question {
+            font-family: var(--font-display);
+            font-size: clamp(32px, 4vw, 48px);
+            font-weight: 500;
+            letter-spacing: -0.025em;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            color: var(--text-primary);
+        }
+
+        .detail-desc {
+            font-size: 17px;
+            font-weight: 300;
+            line-height: 1.65;
+            color: var(--text-secondary);
+            max-width: 480px;
+            margin-bottom: 32px;
+        }
+
+        .detail-features {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 40px;
+        }
+
+        .detail-feature {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        .detail-feature::before {
+            content: '';
+            display: block;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--accent);
+            margin-top: 8px;
+            flex-shrink: 0;
+        }
+
+        .detail-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 17px;
+            font-weight: 400;
+            color: var(--accent);
+            text-decoration: none;
+            transition: gap 0.3s ease;
+            cursor: pointer;
+        }
+
+        .detail-cta:hover {
+            gap: 12px;
+        }
+
+        .detail-cta .arrow {
+            font-size: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .detail-cta:hover .arrow {
+            transform: translateX(2px);
+        }
+
+        /* ── Glow Orb (replaces the laptop product shot) ── */
+        .glow-container {
+            position: fixed;
+            top: 50%;
+            right: 8%;
+            transform: translateY(-50%);
+            width: 400px;
+            height: 400px;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.5;
+        }
+
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: orbFloat 8s ease-in-out infinite;
+        }
+
+        .glow-orb-1 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(41,151,255,0.12) 0%, transparent 70%);
+            top: 20%;
+            left: 15%;
+        }
+
+        .glow-orb-2 {
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(100,180,255,0.08) 0%, transparent 70%);
+            top: 35%;
+            left: 30%;
+            animation-delay: -3s;
+        }
+
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0, 0); }
+            33% { transform: translate(15px, -10px); }
+            66% { transform: translate(-10px, 8px); }
+        }
+
+        /* ── Integrations Strip ── */
+        .integrations {
+            padding: 80px 0 40px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .integrations-label {
+            font-size: 13px;
+            font-weight: 400;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+            margin-bottom: 32px;
+        }
+
+        .integrations-flow {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .integration-chip {
+            padding: 8px 16px;
+            border-radius: 100px;
+            background: var(--surface);
+            border: 1px solid rgba(255,255,255,0.06);
+            font-size: 13px;
+            font-weight: 400;
+            color: var(--text-secondary);
+        }
+
+        .integration-arrow {
+            display: flex;
+            align-items: center;
+            color: var(--text-tertiary);
+            font-size: 16px;
+        }
+
+        /* ── Footer ── */
+        footer {
+            padding: 40px 0 48px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .footer-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .footer-text {
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+
+        .footer-link {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .footer-link:hover {
+            color: var(--accent);
+        }
+
+        /* ── Config Modal ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: #1c1c1e;
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 520px;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .modal h2 {
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .modal-sub {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 28px;
+            font-weight: 300;
+        }
+
+        .modal label {
+            display: block;
+            font-size: 11px;
+            color: var(--text-tertiary);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            font-weight: 400;
+        }
+
+        .modal input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            font-size: 14px;
+            margin-bottom: 16px;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+        .modal input:focus {
+            border-color: var(--accent);
+        }
+        .modal input::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .modal-actions button {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            font-family: var(--font-body);
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+        .btn-primary:hover { background: #0077ed; }
+        .btn-secondary {
+            background: rgba(255,255,255,0.06);
+            color: var(--text-secondary);
+        }
+        .btn-secondary:hover { background: rgba(255,255,255,0.1); }
+
+        /* ── Animations ── */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stagger { opacity: 0; animation: fadeIn 0.6s ease forwards; }
+        .stagger:nth-child(1) { animation-delay: 0.05s; }
+        .stagger:nth-child(2) { animation-delay: 0.08s; }
+        .stagger:nth-child(3) { animation-delay: 0.11s; }
+        .stagger:nth-child(4) { animation-delay: 0.14s; }
+        .stagger:nth-child(5) { animation-delay: 0.17s; }
+        .stagger:nth-child(6) { animation-delay: 0.20s; }
+        .stagger:nth-child(7) { animation-delay: 0.23s; }
+        .stagger:nth-child(8) { animation-delay: 0.26s; }
+        .stagger:nth-child(9) { animation-delay: 0.29s; }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .apps-explorer {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+            .apps-nav {
+                position: static;
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            .app-pill {
+                padding: 10px 16px;
+            }
+            .hero-stats {
+                gap: 24px;
+            }
+            .glow-container {
+                display: none;
+            }
+            .detail-question {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glow-container">
+        <div class="glow-orb glow-orb-1"></div>
+        <div class="glow-orb glow-orb-2"></div>
+    </div>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-label">Lightweight IT Operations</div>
+        <h1 class="hero-title"><span class="gradient">Nine apps.<br>One platform.</span></h1>
+        <p class="hero-sub">Purpose-built for federal IT. Runs inside your existing environment. No enterprise bloatware.</p>
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <div class="hero-stat-value">9</div>
+                <div class="hero-stat-label">Applications</div>
+            </div>
+            <div class="hero-stat">
+                <div class="hero-stat-value">100%</div>
+                <div class="hero-stat-label">Your data</div>
+            </div>
+        </div>
+        <div class="scroll-hint"><span></span></div>
+    </section>
+
+    <!-- Apps Explorer -->
+    <div class="content">
+        <div class="section-label">Explore the platform</div>
+        <div class="apps-explorer">
+            <nav class="apps-nav" id="appsNav"></nav>
+            <div class="app-detail" id="appDetail"></div>
+        </div>
+
+        <!-- Integrations -->
+        <div class="integrations">
+            <div class="integrations-label">Everything connects</div>
+            <div class="integrations-flow">
+                <span class="integration-chip">Architecture</span>
+                <span class="integration-arrow">→</span>
+                <span class="integration-chip">Assets</span>
+                <span class="integration-arrow">→</span>
+                <span class="integration-chip">Compliance</span>
+                <span class="integration-arrow">→</span>
+                <span class="integration-chip">Incidents</span>
+                <span class="integration-arrow">→</span>
+                <span class="integration-chip">Acquisitions</span>
+                <span class="integration-arrow">→</span>
+                <span class="integration-chip">Procurement</span>
+                <span class="integration-arrow">→</span>
+                <span class="integration-chip">TBM</span>
+                <span class="integration-arrow">→</span>
+                <span class="integration-chip">Contracts KPI</span>
+                <span class="integration-arrow">→</span>
+                <span class="integration-chip">Service Portal</span>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <div class="footer-row">
+                <span class="footer-text">Python · Flask · React · SQLite · Docker · AWS App Runner</span>
+                <a class="footer-link" onclick="openConfig()">Configure App URLs</a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Config Modal -->
+    <div class="modal-overlay" id="configModal">
+        <div class="modal">
+            <h2>App URLs</h2>
+            <p class="modal-sub">Enter the AWS App Runner URLs. Saved locally in your browser.</p>
+            <div id="configFields"></div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeConfig()">Cancel</button>
+                <button class="btn-primary" onclick="saveConfig()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const APPS = [
+            {
+                id: 'ea-wiki',
+                name: 'Architecture Wiki',
+                number: '01',
+                question: '"How does everything connect?"',
+                desc: 'Map application dependencies, data flows, and upstream/downstream impacts. Understand what breaks before you change anything.',
+                features: [
+                    'System catalog with dependency relationships',
+                    'CUI data flow mapping for compliance boundary',
+                    'Architecture decision records',
+                    'Impact analysis before changes'
+                ],
+                urlKey: 'url_ea_wiki'
+            },
+            {
+                id: 'service-portal',
+                name: 'Service Portal',
+                number: '02',
+                question: '"I need help."',
+                desc: 'The front door for every IT request. Clean service catalog, guided forms, approval routing, and fulfillment tracking.',
+                features: [
+                    '31 pre-loaded service items across 6 categories',
+                    'Automated approval routing to supervisors',
+                    'SLA tracking with escalation to procurement',
+                    'Satisfaction surveys on fulfillment'
+                ],
+                urlKey: 'url_service_portal'
+            },
+            {
+                id: 'asset-tracker',
+                name: 'Asset Tracker',
+                number: '03',
+                question: '"What do we have?"',
+                desc: 'Every asset, every relationship, every expiration date. Hardware, software, cloud services, and licenses — with the compliance context that federal IT demands.',
+                features: [
+                    'Relationship mapping shows what depends on what',
+                    'CUI/FCI classification defines CMMC boundary',
+                    'License utilization tracking across products',
+                    'Lifecycle alerts feed directly into acquisitions'
+                ],
+                urlKey: 'url_asset_tracker'
+            },
+            {
+                id: 'compliance',
+                name: 'Compliance Tracker',
+                number: '04',
+                question: '"Are we CMMC ready?"',
+                desc: 'All 110 NIST 800-171 controls, pre-loaded. Assess each one, link your evidence, track your POA&Ms, and know your SPRS score in real time.',
+                features: [
+                    'SPRS score calculator (-203 to +110)',
+                    'Plain-English guidance for every control',
+                    'Evidence linking to policy docs and screenshots',
+                    'POA&M generator with milestone tracking'
+                ],
+                urlKey: 'url_compliance'
+            },
+            {
+                id: 'incidents',
+                name: 'Incident Tracker',
+                number: '05',
+                question: '"Something broke."',
+                desc: 'Log it in 30 seconds. Track the response in real time. Generate the post-incident report with one click. Every incident becomes audit evidence.',
+                features: [
+                    'Live response timeline during active incidents',
+                    'SLA countdown with automatic escalation',
+                    'Asset impact analysis with cascading dependencies',
+                    'One-click post-incident report for CMMC'
+                ],
+                urlKey: 'url_incidents'
+            },
+            {
+                id: 'acquisitions',
+                name: 'Acquisition Lifecycle',
+                number: '06',
+                question: '"How do we buy it?"',
+                desc: 'The InfoPath killer. Guided intake wizard derives the acquisition type automatically. Dual-track IT Services vs IT Products, CLIN builder, parallel advisory routing, AI-drafted documents, and dashboard drill-downs.',
+                features: [
+                    'Guided intake — plain-language questions derive acquisition type',
+                    'Parallel advisory panels (SCRM, SBO, CIO, 508, FM)',
+                    'AI-assisted Market Research, J&A, and document drafting',
+                    'LOA/forecast tracking with configurable approval pipelines'
+                ],
+                urlKey: 'url_acquisitions'
+            },
+            {
+                id: 'procurement-docs',
+                name: 'Procurement Intelligence',
+                number: '07',
+                question: '"What\u2019s in these PDFs?"',
+                desc: 'Drop in vendor quotes, POs, and invoices. Get structured line items instantly. Chat with your entire procurement corpus.',
+                features: [
+                    'AI-powered extraction from any vendor format',
+                    'Learns your vendors\u2019 column mappings over time',
+                    'Chat interface across all procurement documents',
+                    'Historical pricing for IGCE development'
+                ],
+                urlKey: 'url_procurement'
+            },
+            {
+                id: 'tbm',
+                name: 'TBM Cost Allocation',
+                number: '08',
+                question: '"What does IT actually cost?"',
+                desc: 'Technology Business Management that maps every dollar from GL cost pools through IT towers to business-facing services. Two-step allocation engine with Sankey visualizations.',
+                features: [
+                    'Two-step cost allocation (GL → IT Towers → Services)',
+                    'Interactive Sankey diagrams for cost flow visualization',
+                    'Cost pool and service catalog management',
+                    'Budget vs actual tracking with variance analysis'
+                ],
+                urlKey: 'url_tbm'
+            },
+            {
+                id: 'contracts-kpi',
+                name: 'Contracts KPI Dashboard',
+                number: '09',
+                question: '"How is the portfolio performing?"',
+                desc: 'Executive 3×3 KPI matrix — Cost, Performance, and Risk across Portfolio, Color of Money, and Contract Mix. Click any tile to drill through to the underlying data.',
+                features: [
+                    '3×3 grid: Cost / Performance / Risk × Portfolio / Color of Money / Contract Mix',
+                    'Drill-through detail panels with breakdowns and charts',
+                    'Obligation rate, lapse risk, vendor concentration alerts',
+                    'Small business %, non-competitive %, expiring contracts tracking'
+                ],
+                urlKey: 'url_contracts_kpi'
+            },
+        ];
+
+        let activeApp = null;
+
+        function getUrls() {
+            try { return JSON.parse(localStorage.getItem('platform_urls') || '{}'); }
+            catch { return {}; }
+        }
+
+        function getAppUrl(app) {
+            const urls = getUrls();
+            return urls[app.urlKey] || null;
+        }
+
+        function renderNav() {
+            const nav = document.getElementById('appsNav');
+            nav.innerHTML = APPS.map((app, i) => `
+                <div class="app-pill stagger" data-index="${i}" onclick="selectApp(${i})">
+                    <div class="app-pill-icon">
+                        <span class="plus">+</span>
+                    </div>
+                    <span class="app-pill-label">${app.name}</span>
+                </div>
+            `).join('');
+        }
+
+        function selectApp(index) {
+            const pills = document.querySelectorAll('.app-pill');
+            const detail = document.getElementById('appDetail');
+
+            if (activeApp === index) {
+                pills[index].classList.remove('active');
+                detail.innerHTML = '';
+                activeApp = null;
+                return;
+            }
+
+            pills.forEach(p => p.classList.remove('active'));
+            pills[index].classList.add('active');
+            activeApp = index;
+
+            const app = APPS[index];
+            const url = getAppUrl(app);
+            const ctaHtml = url
+                ? `<a class="detail-cta" href="${url}" target="_blank" rel="noopener">Open ${app.name} <span class="arrow">→</span></a>`
+                : `<a class="detail-cta" onclick="openConfig()">Configure URL to launch <span class="arrow">→</span></a>`;
+
+            detail.innerHTML = `
+                <div class="detail-content">
+                    <div class="detail-number">${app.number}</div>
+                    <div class="detail-question">${app.question}</div>
+                    <p class="detail-desc">${app.desc}</p>
+                    <div class="detail-features">
+                        ${app.features.map(f => `<div class="detail-feature">${f}</div>`).join('')}
+                    </div>
+                    ${ctaHtml}
+                </div>
+            `;
+
+            requestAnimationFrame(() => {
+                detail.querySelector('.detail-content').classList.add('visible');
+            });
+        }
+
+        function openConfig() {
+            const urls = getUrls();
+            const fields = document.getElementById('configFields');
+            fields.innerHTML = APPS.map(app => `
+                <label>${app.name}</label>
+                <input type="url" id="input-${app.urlKey}" value="${urls[app.urlKey] || ''}"
+                       placeholder="https://${app.id}.us-east-1.awsapprunner.com">
+            `).join('');
+            document.getElementById('configModal').classList.add('show');
+        }
+
+        function closeConfig() {
+            document.getElementById('configModal').classList.remove('show');
+        }
+
+        function saveConfig() {
+            const urls = {};
+            APPS.forEach(app => {
+                const val = document.getElementById(`input-${app.urlKey}`).value.trim();
+                if (val) urls[app.urlKey] = val;
+            });
+            localStorage.setItem('platform_urls', JSON.stringify(urls));
+            closeConfig();
+            if (activeApp !== null) selectApp(activeApp);
+        }
+
+        document.getElementById('configModal').addEventListener('click', function(e) {
+            if (e.target === this) closeConfig();
+        });
+
+        // Init
+        renderNav();
+        // Auto-open first app after stagger animation
+        setTimeout(() => selectApp(0), 600);
+    </script>
+</body>
+</html>

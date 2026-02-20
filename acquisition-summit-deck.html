@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT Acquisition Modernization — Summit Deck</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #000000;
+    --surface: rgba(255,255,255,0.03);
+    --surface-hover: rgba(255,255,255,0.06);
+    --border: rgba(255,255,255,0.06);
+    --text: #f5f5f7;
+    --text-secondary: rgba(255,255,255,0.5);
+    --text-dim: rgba(255,255,255,0.25);
+    --accent: #4ba0ff;
+    --accent-glow: rgba(75,160,255,0.15);
+    --warning: #ffb432;
+    --success: #34d399;
+    --danger: #f87171;
+  }
+
+  body {
+    font-family: 'Outfit', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  .deck { position: relative; width: 100vw; height: 100vh; }
+
+  .slide {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    padding: 60px 80px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+  .slide.active { opacity: 1; pointer-events: all; }
+
+  .slide-number {
+    position: fixed; bottom: 24px; right: 32px;
+    font-size: 13px; font-weight: 300;
+    color: var(--text-dim);
+    z-index: 100;
+    letter-spacing: 0.05em;
+  }
+
+  .nav-hint {
+    position: fixed; bottom: 24px; left: 32px;
+    font-size: 12px; font-weight: 300;
+    color: var(--text-dim);
+    z-index: 100;
+  }
+
+  /* Slide Layouts */
+  .slide-title { text-align: center; }
+  .slide-title .label {
+    font-size: 12px; font-weight: 400;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 16px;
+  }
+  .slide-title h1 {
+    font-size: clamp(42px, 6vw, 72px); font-weight: 700;
+    letter-spacing: -0.03em; line-height: 1.1;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, #f5f5f7, rgba(255,255,255,0.6));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .slide-title .subtitle {
+    font-size: clamp(16px, 2vw, 22px); font-weight: 300;
+    color: var(--text-secondary); max-width: 700px;
+    line-height: 1.5;
+  }
+
+  .slide-content { align-items: flex-start; justify-content: flex-start; padding-top: 48px; }
+  .slide-content .slide-label {
+    font-size: 11px; font-weight: 400;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 12px;
+  }
+  .slide-content h2 {
+    font-size: clamp(28px, 3.5vw, 44px); font-weight: 600;
+    letter-spacing: -0.02em; line-height: 1.15;
+    margin-bottom: 32px; max-width: 800px;
+  }
+  .slide-content p {
+    font-size: 17px; font-weight: 300;
+    color: var(--text-secondary); line-height: 1.7;
+    max-width: 750px; margin-bottom: 16px;
+  }
+
+  /* Two Column */
+  .two-col {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 60px; width: 100%; max-width: 1100px;
+  }
+  .col h3 {
+    font-size: 22px; font-weight: 600;
+    margin-bottom: 16px; letter-spacing: -0.01em;
+  }
+  .col p { font-size: 15px; font-weight: 300; color: var(--text-secondary); line-height: 1.7; }
+
+  /* Cards */
+  .cards { display: grid; gap: 16px; width: 100%; max-width: 1100px; }
+  .cards-2 { grid-template-columns: 1fr 1fr; }
+  .cards-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .cards-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px;
+  }
+  .card .card-icon {
+    font-size: 28px; margin-bottom: 12px;
+  }
+  .card h4 {
+    font-size: 16px; font-weight: 600;
+    margin-bottom: 8px; letter-spacing: -0.01em;
+  }
+  .card p {
+    font-size: 14px; font-weight: 300;
+    color: var(--text-secondary); line-height: 1.6;
+  }
+  .card.accent {
+    border-color: rgba(75,160,255,0.2);
+    background: var(--accent-glow);
+  }
+
+  /* Stat callouts */
+  .stats {
+    display: flex; gap: 60px;
+    margin-top: 32px;
+  }
+  .stat .stat-number {
+    font-size: 56px; font-weight: 700;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, var(--accent), #82c9ff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .stat .stat-label {
+    font-size: 14px; font-weight: 400;
+    color: var(--text-secondary); margin-top: 4px;
+  }
+
+  /* Flow diagram */
+  .flow {
+    display: flex; align-items: center; gap: 12px;
+    flex-wrap: wrap; margin-top: 24px;
+  }
+  .flow-node {
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 14px; font-weight: 500;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .flow-node.active-node {
+    background: var(--accent-glow);
+    border-color: rgba(75,160,255,0.3);
+    color: var(--accent);
+  }
+  .flow-node.complete {
+    background: rgba(52,211,153,0.1);
+    border-color: rgba(52,211,153,0.3);
+    color: var(--success);
+  }
+  .flow-arrow {
+    font-size: 18px; color: var(--text-dim);
+  }
+
+  /* Before/After */
+  .before-after {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 40px; width: 100%; max-width: 1100px;
+  }
+  .ba-col h3 {
+    font-size: 13px; font-weight: 500;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .ba-col.before h3 { color: var(--danger); }
+  .ba-col.after h3 { color: var(--success); }
+  .ba-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 15px; font-weight: 300;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  /* Pipeline vis */
+  .pipeline {
+    display: flex; align-items: center; gap: 0;
+    margin: 24px 0;
+  }
+  .pipeline-step {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 8px;
+    padding: 0 20px;
+  }
+  .pipeline-dot {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 600;
+  }
+  .pipeline-dot.done { background: var(--success); color: #000; }
+  .pipeline-dot.current { background: var(--accent); color: #000; }
+  .pipeline-dot.waiting { background: var(--surface); border: 2px solid var(--border); color: var(--text-dim); }
+  .pipeline-line { width: 40px; height: 2px; background: var(--border); }
+  .pipeline-line.done-line { background: var(--success); }
+  .pipeline-label { font-size: 12px; color: var(--text-secondary); font-weight: 400; }
+
+  /* Advisor panels */
+  .advisory-bar {
+    display: flex; gap: 16px; margin: 20px 0;
+  }
+  .advisory-chip {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 10px;
+    background: var(--surface); border: 1px solid var(--border);
+    font-size: 13px; font-weight: 400;
+  }
+  .advisory-chip .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+  .dot-green { background: var(--success); }
+  .dot-yellow { background: var(--warning); }
+  .dot-blue { background: var(--accent); }
+
+  /* Quote / Highlight */
+  .highlight-box {
+    background: var(--accent-glow);
+    border: 1px solid rgba(75,160,255,0.2);
+    border-radius: 16px;
+    padding: 32px 36px;
+    margin-top: 24px;
+    max-width: 800px;
+  }
+  .highlight-box p {
+    font-size: 18px; font-weight: 400;
+    color: var(--text); line-height: 1.6;
+    font-style: italic;
+  }
+
+  /* AI chat preview */
+  .ai-chat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    max-width: 600px;
+    width: 100%;
+  }
+  .ai-msg {
+    margin-bottom: 16px;
+    padding-left: 20px;
+    border-left: 2px solid var(--border);
+  }
+  .ai-msg.user-msg { border-left-color: rgba(255,255,255,0.15); }
+  .ai-msg.ai-msg-blue { border-left-color: var(--accent); }
+  .ai-msg .msg-label {
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .ai-msg.user-msg .msg-label { color: var(--text-dim); }
+  .ai-msg.ai-msg-blue .msg-label { color: var(--accent); }
+  .ai-msg p {
+    font-size: 14px; font-weight: 300;
+    color: var(--text-secondary); line-height: 1.6;
+  }
+  .ai-marker {
+    display: inline;
+    background: rgba(255,180,50,0.12);
+    color: var(--warning);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  /* Progress bar */
+  .progress-row {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 12px;
+  }
+  .progress-label {
+    font-size: 14px; font-weight: 400;
+    color: var(--text-secondary);
+    width: 200px; text-align: right;
+  }
+  .progress-bar {
+    flex: 1; height: 8px;
+    background: var(--surface);
+    border-radius: 4px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 4px;
+    transition: width 0.6s ease;
+  }
+  .fill-blue { background: var(--accent); }
+  .fill-green { background: var(--success); }
+
+  /* Animations */
+  .fade-in { animation: fadeIn 0.6s ease forwards; }
+  .fade-up { animation: fadeUp 0.6s ease forwards; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  .stagger-1 { animation-delay: 0.1s; opacity: 0; }
+  .stagger-2 { animation-delay: 0.2s; opacity: 0; }
+  .stagger-3 { animation-delay: 0.3s; opacity: 0; }
+  .stagger-4 { animation-delay: 0.4s; opacity: 0; }
+  .stagger-5 { animation-delay: 0.5s; opacity: 0; }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- SLIDE 1: Title -->
+  <div class="slide slide-title active" data-slide="1">
+    <div class="label fade-up stagger-1">Federal IT Acquisition Modernization</div>
+    <h1 class="fade-up stagger-2">From InfoPath<br>to Intelligent Workflows</h1>
+    <div class="subtitle fade-up stagger-3">Nine lightweight apps for federal IT operations — from acquisition intake to executive KPI dashboards, all running on AWS App Runner.</div>
+    <div class="stats fade-up stagger-4">
+      <div class="stat">
+        <div class="stat-number">9</div>
+        <div class="stat-label">Applications</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">0</div>
+        <div class="stat-label">New ATOs Required</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">70%</div>
+        <div class="stat-label">Draft in 30 Seconds</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: The Problem -->
+  <div class="slide slide-content" data-slide="2">
+    <div class="slide-label fade-up stagger-1">The Problem</div>
+    <h2 class="fade-up stagger-2">InfoPath is gone.<br>Your team is emailing Word checklists.</h2>
+    <div class="before-after fade-up stagger-3">
+      <div class="ba-col before">
+        <h3>Current State</h3>
+        <div class="ba-item">Program office emails Acquisition Logistics</div>
+        <div class="ba-item">Logistics emails back a Word checklist</div>
+        <div class="ba-item">User picks the "wrong" acquisition type</div>
+        <div class="ba-item">Package gets bounced at the ASR — weeks lost</div>
+        <div class="ba-item">Nobody knows what's in the pipeline</div>
+        <div class="ba-item">SCRM finds TAA issues after strategy is written</div>
+      </div>
+      <div class="ba-col after">
+        <h3>Root Causes</h3>
+        <div class="ba-item">Classification decision forced before user has context</div>
+        <div class="ba-item">Changing the type means starting over completely</div>
+        <div class="ba-item">Everything is sequential — one desk at a time</div>
+        <div class="ba-item">Advisory inputs come too late in the process</div>
+        <div class="ba-item">No visibility until someone asks via email</div>
+        <div class="ba-item">MRR and J&A require technical knowledge the team lacks</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: Core Insight -->
+  <div class="slide slide-content" data-slide="3">
+    <div class="slide-label fade-up stagger-1">Core Insight</div>
+    <h2 class="fade-up stagger-2">Don't ask users to classify.<br>Classify for them.</h2>
+    <p class="fade-up stagger-3">The guided intake asks situational questions — not acquisition jargon. Five plain-language questions determine the acquisition type, document checklist, approval pipeline, and advisory notifications automatically.</p>
+    <div class="cards cards-3 fade-up stagger-4" style="margin-top:24px;">
+      <div class="card">
+        <div class="card-icon">🔍</div>
+        <h4>"What do you need?"</h4>
+        <p>New product/service, continue existing, or change a contract — plain language, no jargon.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚙️</div>
+        <h4>System Derives the Type</h4>
+        <p>Re-compete, option exercise, bridge, sole source, bilateral mod — the system decides, not the user.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔄</div>
+        <h4>Change Without Shame</h4>
+        <p>Update any answer. System recalculates. Work is preserved. No starting over. No Tylenol.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: Tiered Pipeline -->
+  <div class="slide slide-content" data-slide="4">
+    <div class="slide-label fade-up stagger-1">Threshold-Aware Complexity</div>
+    <h2 class="fade-up stagger-2">Same system.<br>Complexity scales to the buy.</h2>
+    <div class="cards cards-4 fade-up stagger-3" style="margin-top:24px;">
+      <div class="card">
+        <h4>Micro-Purchase</h4>
+        <p style="color:var(--accent);font-weight:500;margin-bottom:4px;">≤ $15K</p>
+        <p>Purchase card. Minimal docs. Supervisor approval only.</p>
+      </div>
+      <div class="card">
+        <h4>Simplified (SAT)</h4>
+        <p style="color:var(--accent);font-weight:500;margin-bottom:4px;">$15K – $350K</p>
+        <p>Abbreviated pipeline. Small business set-aside. Standard docs.</p>
+      </div>
+      <div class="card accent">
+        <h4>Above SAT</h4>
+        <p style="color:var(--accent);font-weight:500;margin-bottom:4px;">$350K – $9M</p>
+        <p>Full pipeline. Full competition. Complete documentation package.</p>
+      </div>
+      <div class="card">
+        <h4>Major Acquisition</h4>
+        <p style="color:var(--accent);font-weight:500;margin-bottom:4px;">> $9M</p>
+        <p>Full pipeline plus senior leadership review and enhanced oversight.</p>
+      </div>
+    </div>
+    <p class="fade-up stagger-4" style="margin-top:20px;font-size:14px;color:var(--text-dim);">Thresholds updated Oct 2025. Stored as configurable data — not hard-coded. When FAR changes, update a row, not the application.</p>
+  </div>
+
+  <!-- SLIDE 5: Parallel Routing -->
+  <div class="slide slide-content" data-slide="5">
+    <div class="slide-label fade-up stagger-1">The Parallel Revolution</div>
+    <h2 class="fade-up stagger-2">Advisory inputs converge at gates.<br>They don't wait in line.</h2>
+    <div class="advisory-bar fade-up stagger-3">
+      <div class="advisory-chip"><div class="dot dot-green"></div> SCRM — TAA Clear</div>
+      <div class="advisory-chip"><div class="dot dot-green"></div> Small Business — SB Available</div>
+      <div class="advisory-chip"><div class="dot dot-yellow"></div> CIO — ESI Required</div>
+      <div class="advisory-chip"><div class="dot dot-blue"></div> 508 — Pending</div>
+    </div>
+    <div style="margin-top:16px;" class="fade-up stagger-4">
+      <div class="pipeline">
+        <div class="pipeline-step">
+          <div class="pipeline-dot done">✓</div>
+          <div class="pipeline-label">ISS</div>
+        </div>
+        <div class="pipeline-line done-line"></div>
+        <div class="pipeline-step">
+          <div class="pipeline-dot current">2</div>
+          <div class="pipeline-label">ASR</div>
+        </div>
+        <div class="pipeline-line"></div>
+        <div class="pipeline-step">
+          <div class="pipeline-dot waiting">3</div>
+          <div class="pipeline-label">Finance</div>
+        </div>
+        <div class="pipeline-line"></div>
+        <div class="pipeline-step">
+          <div class="pipeline-dot waiting">4</div>
+          <div class="pipeline-label">KO</div>
+        </div>
+        <div class="pipeline-line"></div>
+        <div class="pipeline-step">
+          <div class="pipeline-dot waiting">5</div>
+          <div class="pipeline-label">Legal</div>
+        </div>
+        <div class="pipeline-line"></div>
+        <div class="pipeline-step">
+          <div class="pipeline-dot waiting">✦</div>
+          <div class="pipeline-label">Award</div>
+        </div>
+      </div>
+    </div>
+    <p class="fade-up stagger-5" style="margin-top:20px;">SCRM reviews the Bill of Materials on day one — not at the ASR two weeks later. The ASR becomes a <em>decision meeting</em>, not a discovery session.</p>
+  </div>
+
+  <!-- SLIDE 6: Dual Track -->
+  <div class="slide slide-content" data-slide="6">
+    <div class="slide-label fade-up stagger-1">Dual-Track Strategy</div>
+    <h2 class="fade-up stagger-2">Deploy today. Demonstrate tomorrow.</h2>
+    <div class="two-col fade-up stagger-3" style="margin-top:24px;">
+      <div class="col">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+          <div style="padding:6px 14px;border-radius:8px;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--success);font-size:13px;font-weight:500;">DEPLOY NOW</div>
+        </div>
+        <h3>Power Platform</h3>
+        <p>Runs inside your existing M365 GCC tenant. Zero new ATOs. Power Apps for the guided intake and workflow. Power Automate for routing and approvals. Dataverse for structured data. Power BI for dashboards. SharePoint for documents.</p>
+        <p style="margin-top:12px;color:var(--success);font-weight:400;">4–6 weeks to deployment</p>
+      </div>
+      <div class="col">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+          <div style="padding:6px 14px;border-radius:8px;background:var(--accent-glow);border:1px solid rgba(75,160,255,0.3);color:var(--accent);font-size:13px;font-weight:500;">ART OF THE POSSIBLE</div>
+        </div>
+        <h3>AWS + AI</h3>
+        <p>Same workflow engine. Same rules. But with Claude AI drafting your Market Research Reports, generating Justification & Approvals, reviewing packages for FAR compliance, and answering acquisition questions in plain English.</p>
+        <p style="margin-top:12px;color:var(--accent);font-weight:400;">The future of acquisition management</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: AI Assistant -->
+  <div class="slide slide-content" data-slide="7">
+    <div class="slide-label fade-up stagger-1">AI-Powered Documents</div>
+    <h2 class="fade-up stagger-2">From blank page to 70% draft<br>in 30 seconds.</h2>
+    <div class="two-col fade-up stagger-3" style="margin-top:24px;align-items:start;">
+      <div class="col">
+        <p>Your acquisition team knows the FAR. They know the approval flow. What they don't know is why Gigamon's GigaSMART engine is architecturally distinct from Keysight's at the packet processing level.</p>
+        <p style="margin-top:12px;">Today, they walk to your desk. You stop working. Two hours later, you've translated engineering into FAR-compliant prose. Then you take Tylenol.</p>
+        <p style="margin-top:12px;">The AI assistant replaces the Tylenol.</p>
+        <div style="margin-top:20px;">
+          <div class="progress-row">
+            <div class="progress-label">Market Research Report</div>
+            <div class="progress-bar"><div class="progress-fill fill-blue" style="width:70%;"></div></div>
+          </div>
+          <div class="progress-row">
+            <div class="progress-label">J&A / Sole Source</div>
+            <div class="progress-bar"><div class="progress-fill fill-blue" style="width:70%;"></div></div>
+          </div>
+          <div class="progress-row">
+            <div class="progress-label">IGCE Structure</div>
+            <div class="progress-bar"><div class="progress-fill fill-blue" style="width:65%;"></div></div>
+          </div>
+          <div class="progress-row">
+            <div class="progress-label">Acquisition Strategy</div>
+            <div class="progress-bar"><div class="progress-fill fill-blue" style="width:70%;"></div></div>
+          </div>
+        </div>
+        <p style="font-size:13px;color:var(--text-dim);margin-top:8px;">AI generates ~70% draft. Team validates and refines with acquisition judgment.</p>
+      </div>
+      <div class="col">
+        <div class="ai-chat">
+          <div class="ai-msg user-msg">
+            <div class="msg-label">You</div>
+            <p>We need a J&A for sole source Gigamon GigaVUE. $650K. Four locations, feeds traffic to six security tools. 200+ custom traffic policies in GigaSMART.</p>
+          </div>
+          <div class="ai-msg ai-msg-blue">
+            <div class="msg-label">Acquisition AI</div>
+            <p>Drafting J&A under FAR 6.302-1. At $650K, the KO has approval authority (under $900K threshold). Building the case around Gigamon's unique packet broker architecture and the 200+ custom policies that represent significant sunk investment...</p>
+            <p style="margin-top:8px;"><span class="ai-marker">[TO BE VERIFIED]</span> markers flag claims needing team validation.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: FAR Reform Alignment -->
+  <div class="slide slide-content" data-slide="8">
+    <div class="slide-label fade-up stagger-1">Future-Proof by Design</div>
+    <h2 class="fade-up stagger-2">Aligned with the FAR overhaul.<br>Built for what's coming.</h2>
+    <div class="cards cards-3 fade-up stagger-3" style="margin-top:24px;">
+      <div class="card">
+        <h4>EO 14271: Commercial First</h4>
+        <p>The system's tiered pipeline already applies proportional process — micro-purchases flow fast, major acquisitions get full treatment.</p>
+      </div>
+      <div class="card">
+        <h4>EO 14275: FAR Streamlining</h4>
+        <p>Document rules are configurable data, not code. When the FAR drops a requirement, update a row in the rules table. Not the application.</p>
+      </div>
+      <div class="card">
+        <h4>NDAA FY2026: AI Adoption</h4>
+        <p>AI-assisted acquisition planning is explicitly encouraged. The AWS track delivers what the administration is mandating agencies to explore.</p>
+      </div>
+    </div>
+    <div class="highlight-box fade-up stagger-4">
+      <p>"Your Word checklists can't adapt when the FAR changes. This system can. That's not surviving the overhaul — that's thriving in it."</p>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: Full Platform -->
+  <div class="slide slide-content" data-slide="9">
+    <div class="slide-label fade-up stagger-1">Complete IT Operations Platform</div>
+    <h2 class="fade-up stagger-2">Nine apps. One platform.<br>Your data.</h2>
+    <div class="cards cards-3 fade-up stagger-3" style="margin-top:24px;">
+      <div class="card accent">
+        <h4>Acquisition Lifecycle</h4>
+        <p>Guided intake, dual-track pipelines, parallel advisory routing, AI documents</p>
+      </div>
+      <div class="card">
+        <h4>Asset Tracker</h4>
+        <p>Hardware, software, licenses, lifecycle management</p>
+      </div>
+      <div class="card">
+        <h4>Compliance Tracker</h4>
+        <p>110 NIST 800-171 controls, CMMC readiness, POA&M</p>
+      </div>
+      <div class="card">
+        <h4>Incident Tracker</h4>
+        <p>Security incident response, CMMC IR capability</p>
+      </div>
+      <div class="card">
+        <h4>Service Portal</h4>
+        <p>End-user service catalog, request tracking, SLA monitoring</p>
+      </div>
+      <div class="card">
+        <h4>EA Wiki</h4>
+        <p>Architecture decisions, dependencies, CUI data flows</p>
+      </div>
+      <div class="card">
+        <h4>Document Intelligence</h4>
+        <p>AI extraction, RAG search, contract analysis</p>
+      </div>
+      <div class="card">
+        <h4>TBM Cost Allocation</h4>
+        <p>IT cost transparency, two-step allocation, Sankey visualizations</p>
+      </div>
+      <div class="card">
+        <h4>Contracts KPI Dashboard</h4>
+        <p>3×3 executive KPI matrix — cost, performance, risk with drill-through</p>
+      </div>
+    </div>
+    <p class="fade-up stagger-4" style="margin-top:16px;font-size:14px;color:var(--text-dim);">All 9 apps: Flask + React + SQLite, deployed on AWS App Runner</p>
+  </div>
+
+  <!-- SLIDE 10: Close -->
+  <div class="slide slide-title" data-slide="10">
+    <div class="label fade-up stagger-1">The Ask</div>
+    <h1 class="fade-up stagger-2">Both versions.<br>Same philosophy.<br>Your choice.</h1>
+    <div class="subtitle fade-up stagger-3">The system should be smarter than a Word checklist, and nobody should ever get shamed for picking the wrong form.</div>
+    <div class="stats fade-up stagger-4">
+      <div class="stat">
+        <div class="stat-number">4–6</div>
+        <div class="stat-label">Weeks to Deploy</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">0</div>
+        <div class="stat-label">New ATOs</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">∞</div>
+        <div class="stat-label">Fewer Tylenol</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="slide-number" id="slideNum">1 / 10</div>
+<div class="nav-hint">← → Arrow keys to navigate</div>
+
+<script>
+  let current = 1;
+  const total = 10;
+
+  function goTo(n) {
+    if (n < 1 || n > total) return;
+    document.querySelector(`.slide[data-slide="${current}"]`).classList.remove('active');
+    current = n;
+    const next = document.querySelector(`.slide[data-slide="${current}"]`);
+    next.classList.add('active');
+    document.getElementById('slideNum').textContent = `${current} / ${total}`;
+
+    // Re-trigger animations
+    next.querySelectorAll('.fade-up, .fade-in').forEach(el => {
+      el.style.animation = 'none';
+      el.offsetHeight;
+      el.style.animation = '';
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goTo(current + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+    if (e.key === 'Home') goTo(1);
+    if (e.key === 'End') goTo(total);
+  });
+
+  // Touch/click navigation
+  document.addEventListener('click', (e) => {
+    if (e.clientX > window.innerWidth * 0.65) goTo(current + 1);
+    else if (e.clientX < window.innerWidth * 0.35) goTo(current - 1);
+  });
+</script>
+
+</body>
+</html>
