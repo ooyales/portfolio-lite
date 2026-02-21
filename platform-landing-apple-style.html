@@ -570,6 +570,7 @@
         .stagger:nth-child(7) { animation-delay: 0.23s; }
         .stagger:nth-child(8) { animation-delay: 0.26s; }
         .stagger:nth-child(9) { animation-delay: 0.29s; }
+        .stagger:nth-child(10) { animation-delay: 0.32s; }
 
         /* ── Responsive ── */
         @media (max-width: 768px) {
@@ -607,11 +608,11 @@
     <!-- Hero -->
     <section class="hero">
         <div class="hero-label">Lightweight IT Operations</div>
-        <h1 class="hero-title"><span class="gradient">Nine apps.<br>One platform.</span></h1>
+        <h1 class="hero-title"><span class="gradient">Ten apps.<br>One platform.</span></h1>
         <p class="hero-sub">Purpose-built for federal IT. Runs inside your existing environment. No enterprise bloatware.</p>
         <div class="hero-stats">
             <div class="hero-stat">
-                <div class="hero-stat-value">9</div>
+                <div class="hero-stat-value">10</div>
                 <div class="hero-stat-label">Applications</div>
             </div>
             <div class="hero-stat">
@@ -651,6 +652,8 @@
                 <span class="integration-chip">Contracts KPI</span>
                 <span class="integration-arrow">→</span>
                 <span class="integration-chip">Service Portal</span>
+                <span class="integration-arrow">→</span>
+                <span class="integration-chip">Collab Hub</span>
             </div>
         </div>
 
@@ -803,6 +806,20 @@
                     'Small business %, non-competitive %, expiring contracts tracking'
                 ],
                 urlKey: 'url_contracts_kpi'
+            },
+            {
+                id: 'collab-hub',
+                name: 'Collaboration Hub',
+                number: '10',
+                question: '"How do we work together?"',
+                desc: 'The poor man\'s collaboration hub — asset lifecycle management, task coordination, document registry, and executive dashboards. Built as a React reference implementation for a Power Platform + SharePoint deployment.',
+                features: [
+                    'Asset registry with auto-ID generation and renewal alerts at 90/60/30/14/7 days',
+                    'Task board with Kanban view, completion tracking, and Planner-style workflows',
+                    'Document registry with CUI classification and library routing',
+                    'Six executive dashboards — budget, renewals, tasks, consolidation, department scorecards'
+                ],
+                urlKey: 'url_collab_hub'
             },
         ];
 
